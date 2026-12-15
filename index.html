@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python Bilim Sinovi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1a3f; --navy2:#10265c; --navy3:#173477;
+  --gold:#d4af37; --gold2:#f1d77a; --text:#eef2fb; --muted:#a9b6d6;
+  --ok:#3ecf8e; --bad:#ff6b6b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:Inter,system-ui,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 600px at 50% -10%,var(--navy3),var(--navy) 60%) fixed,var(--navy);
+  min-height:100vh;line-height:1.5;
+}
+.app{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif}
+.screen{display:none}.screen.active{display:block}
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(212,175,55,.35);border-radius:16px;padding:20px;margin-bottom:16px;
+}
+.hero{text-align:center;padding:28px 8px 8px}
+.logo{
+  width:64px;height:64px;margin:0 auto 14px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,var(--gold2),var(--gold) 60%,#9c7a16);
+  display:flex;align-items:center;justify-content:center;
+  font-family:"Playfair Display",serif;font-weight:700;font-size:26px;color:var(--navy);
+  box-shadow:0 0 0 4px rgba(212,175,55,.2);
+}
+.hero h1{font-size:2rem;line-height:1.2;color:var(--gold2)}
+.hero p{color:var(--muted);margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{text-align:center;padding:14px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.3);background:rgba(10,26,63,.6)}
+.stat b{display:block;font-size:1.5rem;color:var(--gold)}
+.stat span{font-size:.78rem;color:var(--muted)}
+label{display:block;font-weight:600;margin-bottom:8px}
+input[type=text]{
+  width:100%;padding:14px;border-radius:10px;font-size:1rem;font-family:inherit;
+  border:1px solid rgba(212,175,55,.5);background:rgba(10,26,63,.8);color:var(--text);
+}
+input[type=text]:focus{outline:2px solid var(--gold)}
+.hint{font-size:.82rem;color:var(--muted);margin-top:6px}
+.btn{
+  display:inline-block;border:0;cursor:pointer;font-family:inherit;font-weight:700;font-size:1rem;
+  padding:14px 22px;border-radius:12px;color:var(--navy);
+  background:linear-gradient(180deg,var(--gold2),var(--gold));
+  transition:transform .1s,opacity .2s;
+}
+.btn:active{transform:scale(.98)}
+.btn.block{display:block;width:100%}
+.btn.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+details{border-top:1px solid rgba(212,175,55,.2);padding:12px 0}
+details:first-of-type{border-top:0}
+summary{cursor:pointer;font-weight:600;color:var(--gold2);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ ";color:var(--gold)}
+details[open] summary::before{content:"▾ "}
+details ol,details ul{margin:10px 0 0 20px;color:var(--text)}
+details li{margin-bottom:6px}
+.lvl-row{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.12);font-size:.95rem}
+.lvl-row:last-child{border:0}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.75rem;font-weight:700;color:var(--navy)}
+.b-easy{background:#6fe3c1}.b-mid{background:var(--gold2)}.b-hard{background:#ffa45c}.b-exp{background:#ff7a8a}
+
+/* quiz */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:.9rem;color:var(--muted)}
+.progress{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .3s}
+.qnum{font-family:"Playfair Display",serif;color:var(--gold);font-size:1.1rem;margin-bottom:6px}
+.qtext{font-size:1.1rem;font-weight:600;margin-bottom:12px}
+pre.code{
+  background:#07122e;border:1px solid rgba(212,175,55,.3);border-radius:10px;padding:14px;margin-bottom:14px;
+  overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem;line-height:1.55;color:#e8eefc;
+}
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;cursor:pointer;
+  background:rgba(10,26,63,.7);color:var(--text);font-family:inherit;font-size:.98rem;
+  border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:13px 14px;
+}
+.opt .k{
+  flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:.85rem;border:1px solid var(--gold);color:var(--gold2)
+}
+.opt .t{padding-top:3px;word-break:break-word;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.92rem}
+.opt.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
+.opt.sel .k{background:var(--gold);color:var(--navy)}
+.nav{display:flex;gap:10px;margin-top:16px}
+.nav .btn{flex:1}
+.map{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:6px}
+.map button{
+  aspect-ratio:1;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:transparent;
+  color:var(--muted);font-size:.72rem;cursor:pointer;font-family:inherit
+}
+.map button.done{background:rgba(212,175,55,.25);color:var(--gold2);border-color:var(--gold)}
+.map button.cur{outline:2px solid var(--gold2)}
+
+/* result */
+.score-ring{text-align:center;padding:10px 0 4px}
+.score-ring .big{font-family:"Playfair Display",serif;font-size:3.2rem;color:var(--gold2);line-height:1}
+.status{font-weight:700;margin-top:6px}
+.status.pass{color:var(--ok)}.status.fail{color:var(--bad)}
+.bd{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.bd div{padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);font-size:.88rem;display:flex;justify-content:space-between;gap:6px}
+#certCanvas{width:100%;height:auto;border-radius:8px;border:1px solid var(--gold);display:block}
+.actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.actions .btn{flex:1;min-width:140px}
+.rev{border-left:3px solid var(--bad);padding:10px 12px;margin-bottom:12px;background:rgba(255,107,107,.06);border-radius:0 10px 10px 0}
+.rev .q{font-weight:600;margin-bottom:6px}
+.rev .a{font-size:.9rem;margin-top:4px}
+.rev .a b{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600}
+.rev .no{color:var(--bad)}.rev .yes{color:var(--ok)}.rev .ex{color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}
+
+#printImg{display:none}
+@page{size:A4 landscape;margin:0}
+@media print{
+  body{background:#fff}
+  .app{display:none!important}
+  #printImg{display:block;width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- BOSH EKRAN -->
+<section id="start" class="screen active">
+  <div class="hero">
+    <div class="logo">Py</div>
+    <h1>Python Bilim Sinovi</h1>
+    <p>Bilimingizni sinab koʻring va muvaffaqiyatli topshirsangiz, sertifikat oling.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>50</b><span>ta savol</span></div>
+    <div class="stat"><b>70%</b><span>oʻtish bali</span></div>
+    <div class="stat"><b>🏅</b><span>sertifikat</span></div>
+  </div>
+
+  <div class="card">
+    <label for="nameInput">Ism va familiyangiz (sertifikatda shu yoziladi)</label>
+    <input id="nameInput" type="text" placeholder="Masalan: Aziz Karimov" maxlength="40" autocomplete="name">
+    <div class="hint" id="nameHint">Kamida 3 ta belgi kiriting.</div>
+    <button id="startBtn" class="btn block" style="margin-top:14px" disabled>Testni boshlash</button>
+  </div>
+
+  <div class="card">
+    <h3 style="color:var(--gold2);margin-bottom:6px">Masalalarni yechish boʻyicha qoʻllanma</h3>
+    <details open>
+      <summary>Qanday yechish kerak?</summary>
+      <ol>
+        <li>Kodni <b>yuqoridan pastga</b>, qator-baqator oʻqing. Shoshilmang.</li>
+        <li>Har bir oʻzgaruvchining qiymatini <b>qogʻozga yoki xayolda</b> yozib boring.</li>
+        <li>Siklda har bir takrorlanishni alohida kuzating (1-qadam, 2-qadam...).</li>
+        <li><code>print</code> nima chiqarishini <b>variantlarga qaramasdan</b> oldin oʻzingiz topishga harakat qiling.</li>
+        <li>Aniq bilmasangiz, notoʻgʻri variantlarni birma-bir chiqarib tashlang.</li>
+        <li>Qiyin savolda uzoq qolib ketmang: javob bermay oʻtib ketib, keyin xarita orqali qaytishingiz mumkin.</li>
+      </ol>
+    </details>
+    <details>
+      <summary>Foydali maslahatlar</summary>
+      <ul>
+        <li>Indekslar <b>0 dan</b> boshlanadi: <code>"abc"[0]</code> bu <code>"a"</code>.</li>
+        <li><code>range(5)</code> 0 dan 4 gacha, ya'ni 5 ning oʻzi kirmaydi.</li>
+        <li><code>/</code> doim kasr son beradi, <code>//</code> butun qismini oladi.</li>
+        <li>Roʻyxat (list) oʻzgaradi, kortej (tuple) va satr (str) oʻzgarmaydi.</li>
+        <li>Qiyin savollarda “yashirin tuzoq” boʻladi: odatiy qiymat, havola (reference), tartib.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Qoidalar</summary>
+      <ul>
+        <li>Jami 50 ta savol, har birida 4 ta variant va bitta toʻgʻri javob.</li>
+        <li>Oʻtish uchun kamida <b>35 ta</b> (70%) toʻgʻri javob kerak.</li>
+        <li>Savollar orasida oldinga va orqaga yurishingiz mumkin.</li>
+        <li>Test oxirida xatolaringiz izoh bilan koʻrsatiladi.</li>
+        <li>Muvaffaqiyatli topshirsangiz, sertifikatni rasm (PNG) yoki PDF qilib saqlaysiz.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Qiyinlik darajalari</summary>
+      <div style="margin-top:10px">
+        <div class="lvl-row"><span><span class="badge b-easy">Oson</span> Asoslar</span><b>1–25</b></div>
+        <div class="lvl-row"><span><span class="badge b-mid">Oʻrtacha</span> Roʻyxat, lugʻat, funksiya</span><b>26–45</b></div>
+        <div class="lvl-row"><span><span class="badge b-hard">Qiyin</span> Tuzoqli masalalar</span><b>46–48</b></div>
+        <div class="lvl-row"><span><span class="badge b-exp">Expert</span> Chuqur bilim</span><b>49–50</b></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- TEST -->
+<section id="quiz" class="screen">
+  <div class="topbar"><span id="lvlBadge"></span><span id="answeredInfo"></span></div>
+  <div class="progress"><i id="bar"></i></div>
+  <div class="card">
+    <div class="qnum" id="qnum"></div>
+    <div class="qtext" id="qtext"></div>
+    <pre class="code" id="qcode"></pre>
+    <div class="opts" id="opts"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prevBtn">← Oldingi</button>
+      <button class="btn" id="nextBtn">Keyingisi →</button>
+    </div>
+  </div>
+  <div class="card">
+    <div style="font-weight:600;color:var(--gold2)">Savollar xaritasi</div>
+    <div class="map" id="map"></div>
+  </div>
+</section>
+
+<!-- NATIJA -->
+<section id="result" class="screen">
+  <div class="card">
+    <div class="score-ring">
+      <div class="big" id="scoreBig"></div>
+      <div id="scoreSub" style="color:var(--muted)"></div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="bd" id="breakdown"></div>
+  </div>
+
+  <div class="card" id="certCard" style="display:none">
+    <h3 style="color:var(--gold2);margin-bottom:10px">🏅 Sizning sertifikatingiz</h3>
+    <canvas id="certCanvas" width="1754" height="1240"></canvas>
+    <div class="actions">
+      <button class="btn" id="dlBtn">PNG yuklab olish</button>
+      <button class="btn ghost" id="printBtn">PDF / Chop etish</button>
+    </div>
+    <div class="hint">PDF uchun: “PDF / Chop etish” tugmasini bosib, printer oʻrniga “PDF sifatida saqlash”ni tanlang.</div>
+  </div>
+
+  <div class="card" id="reviewCard" style="display:none">
+    <h3 style="color:var(--gold2);margin-bottom:10px">Xatolar tahlili</h3>
+    <div id="review"></div>
+  </div>
+
+  <button class="btn block" id="retryBtn">Testni qaytadan boshlash</button>
+</section>
+
+<footer>Python Bilim Sinovi · Oʻzbek tilida</footer>
+</div>
+<img id="printImg" alt="Sertifikat">
+
+<script>
+/* Har bir savolda birinchi variant — TOʻGʻRI javob. Ko'rsatishda aralashtiriladi. */
+const Q = [
+/* ---------- OSON 1–25 ---------- */
+{q:"Natijani toping:",c:"print(2 + 3 * 4)",o:["14","20","24","9"],e:"Avval koʻpaytirish bajariladi: 3*4=12, keyin 2+12=14."},
+{q:"Natijani toping:",c:"print(type(3.14))",o:["<class 'float'>","<class 'int'>","<class 'str'>","<class 'bool'>"],e:"3.14 — kasr son, ya'ni float turi."},
+{q:"Natijani toping:",c:'print(len("Python"))',o:["6","5","7","Xato"],e:"“Python” soʻzida 6 ta harf bor."},
+{q:"Natijani toping:",c:"print(10 // 3)",o:["3","3.33","4","1"],e:"// butun boʻlishdir: 10 ni 3 ga boʻlsak, butun qismi 3."},
+{q:"Natijani toping:",c:"print(10 % 3)",o:["1","3","0","3.33"],e:"% qoldiqni beradi: 10 = 3*3 + 1."},
+{q:"Natijani toping:",c:"print(2 ** 5)",o:["32","10","25","64"],e:"** daraja: 2 ning 5-darajasi 32."},
+{q:"Qaysi biri roʻyxat (list) yaratadi?",c:"",o:["[1, 2, 3]","(1, 2, 3)","{1, 2, 3}","<1, 2, 3>"],e:"Kvadrat qavs [] roʻyxat, () kortej, {} toʻplam."},
+{q:"Natijani toping:",c:'print("Salom" + "Dunyo")',o:["SalomDunyo","Salom Dunyo","Salom+Dunyo","Xato"],e:"+ satrlarni boʻshliqsiz qoʻshadi."},
+{q:"Natijani toping:",c:'print("ha" * 3)',o:["hahaha","ha3","ha ha ha","Xato"],e:"Satrni songa koʻpaytirsak, satr takrorlanadi."},
+{q:"x ning oxirgi qiymati qancha?",c:"x = 5\nx += 2\nprint(x)",o:["7","5","2","52"],e:"x += 2 bu x = x + 2, ya'ni 7."},
+{q:"Python’da funksiya qaysi kalit soʻz bilan e'lon qilinadi?",c:"",o:["def","func","function","fun"],e:"Funksiya def bilan yaratiladi."},
+{q:"Natijani toping:",c:"print(bool(0))",o:["False","True","0","Xato"],e:"0 qiymati bool ga oʻtganda False boʻladi."},
+{q:"Natijani toping:",c:'print("Python"[0])',o:["P","y","Python","Xato"],e:"Indeks 0 dan boshlanadi, birinchi harf “P”."},
+{q:"Natijani toping:",c:"print(len([1, 2, 3, 4]))",o:["4","3","5","1"],e:"Roʻyxatda 4 ta element bor."},
+{q:"Natijani toping:",c:"print(list(range(5)))",o:["[0, 1, 2, 3, 4]","[1, 2, 3, 4, 5]","[0, 1, 2, 3, 4, 5]","[1, 2, 3, 4]"],e:"range(5) 0 dan 4 gacha, 5 kirmaydi."},
+{q:"Python’da bir qatorli izoh qaysi belgi bilan boshlanadi?",c:"",o:["#","//","--","/*"],e:"Izoh # belgisi bilan yoziladi."},
+{q:"Natijani toping:",c:'print(type("5"))',o:["<class 'str'>","<class 'int'>","<class 'float'>","<class 'list'>"],e:"Qoʻshtirnoq ichidagi hamma narsa satr (str)."},
+{q:"Natijani toping:",c:'print(int("7") + 3)',o:["10","73","Xato","7"],e:"int('7') butun 7 ga aylanadi, 7+3=10."},
+{q:"Natijani toping:",c:'print("Python".upper())',o:["PYTHON","python","Python","Xato"],e:"upper() hamma harfni bosh harfga aylantiradi."},
+{q:"Natijani toping:",c:"a = [1, 2, 3]\na.append(4)\nprint(a)",o:["[1, 2, 3, 4]","[4, 1, 2, 3]","[1, 2, 3]","[[1, 2, 3], 4]"],e:"append() elementni roʻyxat oxiriga qoʻshadi."},
+{q:"Natijani toping:",c:"print(7 / 2)",o:["3.5","3","4","3.0"],e:"/ har doim kasr natija beradi."},
+{q:"Shart bajarilguncha takrorlanadigan sikl qaysi?",c:"",o:["while","if","def","import"],e:"while sikli shart True ekan, takrorlaydi."},
+{q:"Natijani toping:",c:"print(not True)",o:["False","True","None","Xato"],e:"not mantiqiy qiymatni teskari qiladi."},
+{q:"Natijani toping:",c:'print("a" in "banana")',o:["True","False","3","Xato"],e:"“banana” ichida “a” harfi bor."},
+{q:"input() funksiyasi kiritilgan qiymatni qaysi turda qaytaradi?",c:"",o:["str","int","float","list"],e:"input() doim satr (str) qaytaradi."},
+
+/* ---------- OʻRTACHA 26–45 ---------- */
+{q:"Natijani toping:",c:"print([1, 2, 3][-1])",o:["3","1","2","Xato"],e:"-1 indeks oxirgi elementni bildiradi."},
+{q:"Natijani toping:",c:'print("Python"[1:4])',o:["yth","Pyt","ytho","yt"],e:"Kesim 1-indeksdan 4-indeksgacha (4 kirmaydi): y, t, h."},
+{q:"Natijani toping:",c:'d = {"a": 1, "b": 2}\nprint(d.get("c", 0))',o:["0","None","KeyError","\"c\""],e:"Kalit yoʻq boʻlsa, get() ikkinchi argumentni qaytaradi."},
+{q:"Natijani toping:",c:"print(list(range(2, 10, 3)))",o:["[2, 5, 8]","[2, 5, 8, 11]","[2, 3, 4]","[3, 6, 9]"],e:"2 dan boshlab 3 qadam bilan: 2, 5, 8 (11 >= 10)."},
+{q:"Natijani toping:",c:"print([x**2 for x in range(4)])",o:["[0, 1, 4, 9]","[1, 4, 9, 16]","[0, 1, 2, 3]","[0, 2, 4, 6]"],e:"x = 0,1,2,3 uchun kvadratlar: 0,1,4,9."},
+{q:"Dastur nima bilan tugaydi?",c:"t = (1, 2, 3)\nt[0] = 5",o:["TypeError xatosi","t = (5, 2, 3) boʻladi","t oʻzgarmasdan davom etadi","SyntaxError xatosi"],e:"Kortej (tuple) oʻzgarmas, elementini oʻzgartirib boʻlmaydi."},
+{q:"Natijani toping:",c:"print(len({1, 2, 2, 3, 3}))",o:["3","5","2","4"],e:"Toʻplamda takrorlar yoʻq: {1, 2, 3}."},
+{q:"Natijani toping:",c:"def f(x, y=2):\n    return x * y\n\nprint(f(3))",o:["6","3","5","Xato"],e:"y berilmasa 2 boʻladi: 3*2=6."},
+{q:"Natijani toping:",c:'print("a,b,c".split(","))',o:["['a', 'b', 'c']","abc","['a,b,c']","('a', 'b', 'c')"],e:"split() satrni vergul boʻyicha roʻyxatga ajratadi."},
+{q:"Natijani toping:",c:"print(sorted([3, 1, 2], reverse=True))",o:["[3, 2, 1]","[1, 2, 3]","[2, 1, 3]","None"],e:"reverse=True kamayish tartibida saralaydi."},
+{q:"Natijani toping:",c:"print(list(map(lambda x: x + 1, [1, 2, 3])))",o:["[2, 3, 4]","[1, 2, 3]","[2, 3, 4, 5]","6"],e:"map har bir elementga lambda ni qoʻllaydi."},
+{q:"Natijani toping:",c:'s = "hello"\nprint(s[::-1])',o:["olleh","hello","h","Xato"],e:"[::-1] satrni teskari aylantiradi."},
+{q:"Natijani toping:",c:'try:\n    print(1 / 0)\nexcept ZeroDivisionError:\n    print("xato")',o:["xato","0","inf","Dastur xato bilan toʻxtaydi"],e:"0 ga boʻlish xatosi except blokida ushlanadi."},
+{q:"Natijani toping:",c:'print(" ".join(["a", "b", "c"]))',o:["a b c","abc","['a', 'b', 'c']","a,b,c"],e:"join elementlarni boʻshliq bilan birlashtiradi."},
+{q:"Natijani toping:",c:"a = [1, 2, 3]\nb = a\nb.append(4)\nprint(a)",o:["[1, 2, 3, 4]","[1, 2, 3]","[4]","Xato"],e:"b = a nusxa emas, bir xil roʻyxatga havola. Ikkalasi ham oʻzgaradi."},
+{q:"Natijani toping:",c:"print(any([0, 0, 1]))",o:["True","False","1","0"],e:"any() biror element True boʻlsa True qaytaradi."},
+{q:"Dastur nima chiqaradi?",c:'for i in range(3):\n    if i == 1:\n        continue\n    print(i, end=" ")',o:["0 2","0 1 2","0","2"],e:"i == 1 da continue keyingi takrorga oʻtkazadi."},
+{q:"Natijani toping:",c:"print([i for i in range(10) if i % 3 == 0])",o:["[0, 3, 6, 9]","[3, 6, 9]","[0, 3, 6]","[1, 4, 7]"],e:"3 ga qoldiqsiz boʻlinadigan sonlar: 0, 3, 6, 9."},
+{q:"Natijani toping:",c:'print(max(["aa", "b", "cccc"], key=len))',o:["cccc","aa","b","4"],e:"key=len boʻyicha eng uzun soʻz tanlanadi."},
+{q:"Natijani toping:",c:"print(round(2.5), round(3.5))",o:["2 4","3 4","2 3","3 3"],e:"Python juftga yaqin tomonga yaxlitlaydi (banker’s rounding): 2.5→2, 3.5→4."},
+
+/* ---------- QIYIN 46–48 ---------- */
+{q:"Natijani toping:",c:"def f(x, lst=[]):\n    lst.append(x)\n    return lst\n\nprint(f(1))\nprint(f(2))",o:["Birinchi [1], ikkinchi [1, 2]","Birinchi [1], ikkinchi [2]","Ikkalasi ham [1, 2]","Xato beradi"],e:"Standart qiymat [] funksiya e'lon qilinganda bir marta yaratiladi va chaqiruvlar orasida saqlanib qoladi."},
+{q:"Natijani toping:",c:"funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])",o:["[2, 2, 2]","[0, 1, 2]","[0, 0, 0]","[3, 3, 3]"],e:"Lambda i ni chaqirilganda oʻqiydi. Sikl tugagach i = 2."},
+{q:"Natijani toping:",c:"a = [[1], [2]]\nb = a.copy()\nb[0].append(9)\nprint(a)",o:["[[1, 9], [2]]","[[1], [2]]","[[1, 9], [2, 9]]","[1, 9, 2]"],e:"copy() sayoz nusxa oladi: ichki roʻyxatlar bir xil obyekt."},
+
+/* ---------- EXPERT 49–50 ---------- */
+{q:"Natijani toping:",c:'class A:\n    def hi(self): return "A"\nclass B(A):\n    def hi(self): return "B" + super().hi()\nclass C(A):\n    def hi(self): return "C" + super().hi()\nclass D(B, C):\n    pass\n\nprint(D().hi())',o:["BCA","BA","BAC","CBA"],e:"MRO tartibi: D, B, C, A. B ichidagi super() C ni chaqiradi, C esa A ni."},
+{q:"Dastur nima chiqaradi?",c:'def f():\n    try:\n        return 1\n    finally:\n        print("x")\n\nprint(f())',o:["Avval x, keyin 1","Faqat 1","Avval 1, keyin x","Xato beradi"],e:"finally bloki return dan oldin bajariladi, shuning uchun avval x chiqadi, keyin 1."}
+];
+
+const LEVELS = [
+  {name:"Oson",cls:"b-easy",from:0,to:24},
+  {name:"Oʻrtacha",cls:"b-mid",from:25,to:44},
+  {name:"Qiyin",cls:"b-hard",from:45,to:47},
+  {name:"Expert",cls:"b-exp",from:48,to:49}
+];
+const PASS = 35;
+const levelOf = i => LEVELS.find(l => i >= l.from && i <= l.to);
+const $ = id => document.getElementById(id);
+
+let userName = "", order = [], ans = [], cur = 0;
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  $(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* --- boshlash --- */
+$("nameInput").addEventListener("input", e=>{
+  const ok = e.target.value.trim().length >= 3;
+  $("startBtn").disabled = !ok;
+  $("nameHint").textContent = ok ? "Tayyor! Testni boshlashingiz mumkin." : "Kamida 3 ta belgi kiriting.";
+});
+$("startBtn").addEventListener("click", ()=>{
+  userName = $("nameInput").value.trim().replace(/\s+/g," ");
+  startQuiz();
+});
+function startQuiz(){
+  order = Q.map(q => shuffle(q.o.map((t,i)=>({t, ok:i===0}))));
+  ans = Array(Q.length).fill(null);
+  cur = 0;
+  buildMap();
+  renderQ();
+  show("quiz");
+}
+
+/* --- savol --- */
+function renderQ(){
+  const q = Q[cur], lv = levelOf(cur);
+  $("lvlBadge").innerHTML = `<span class="badge ${lv.cls}">${lv.name}</span>`;
+  $("qnum").textContent = `Savol ${cur+1} / ${Q.length}`;
+  $("qtext").textContent = q.q;
+  const code = $("qcode");
+  if(q.c){ code.style.display="block"; code.textContent = q.c; } else { code.style.display="none"; }
+  const box = $("opts"); box.innerHTML = "";
+  order[cur].forEach((op,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt" + (ans[cur]===i ? " sel" : "");
+    const k = document.createElement("span"); k.className="k"; k.textContent = "ABCD"[i];
+    const t = document.createElement("span"); t.className="t"; t.textContent = op.t;
+    b.append(k,t);
+    b.addEventListener("click", ()=>{ ans[cur]=i; renderQ(); updateMap(); });
+    box.appendChild(b);
+  });
+  $("prevBtn").disabled = cur===0;
+  $("nextBtn").textContent = cur===Q.length-1 ? "Yakunlash ✓" : "Keyingisi →";
+  const done = ans.filter(a=>a!==null).length;
+  $("answeredInfo").textContent = `Javob berildi: ${done}/${Q.length}`;
+  $("bar").style.width = (done/Q.length*100)+"%";
+  updateMap();
+}
+function buildMap(){
+  const m = $("map"); m.innerHTML="";
+  Q.forEach((_,i)=>{
+    const b = document.createElement("button"); b.textContent = i+1;
+    b.addEventListener("click", ()=>{cur=i;renderQ();window.scrollTo({top:0,behavior:"smooth"});});
+    m.appendChild(b);
+  });
+}
+function updateMap(){
+  [...$("map").children].forEach((b,i)=>{
+    b.className = (ans[i]!==null?"done":"") + (i===cur?" cur":"");
+  });
+}
+$("prevBtn").addEventListener("click", ()=>{ if(cur>0){cur--;renderQ();} });
+$("nextBtn").addEventListener("click", ()=>{
+  if(cur<Q.length-1){cur++;renderQ();return;}
+  const left = ans.filter(a=>a===null).length;
+  if(left>0 && !confirm(`${left} ta savolga javob bermadingiz. Baribir yakunlaysizmi?`)) return;
+  finish();
+});
+
+/* --- natija --- */
+function finish(){
+  let correct = 0;
+  const per = LEVELS.map(()=>({ok:0,n:0}));
+  Q.forEach((_,i)=>{
+    const li = LEVELS.indexOf(levelOf(i));
+    per[li].n++;
+    if(ans[i]!==null && order[i][ans[i]].ok){correct++;per[li].ok++;}
+  });
+  const pct = Math.round(correct/Q.length*100);
+  const pass = correct >= PASS;
+
+  $("scoreBig").textContent = `${correct} / ${Q.length}`;
+  $("scoreSub").textContent = `${pct}% toʻgʻri javob (oʻtish bali: 70%)`;
+  const st = $("status");
+  st.className = "status " + (pass?"pass":"fail");
+  st.textContent = pass ? "Tabriklaymiz! Siz testdan oʻtdingiz 🎉" : "Afsuski, bu safar oʻtmadingiz. Qaytadan urinib koʻring!";
+
+  $("breakdown").innerHTML = LEVELS.map((l,i)=>
+    `<div><span><span class="badge ${l.cls}">${l.name}</span></span><b>${per[i].ok}/${per[i].n}</b></div>`).join("");
+
+  $("certCard").style.display = pass ? "block" : "none";
+  if(pass) drawCert(userName, correct, pct);
+
+  const rev = $("review"); rev.innerHTML = ""; let wrong = 0;
+  Q.forEach((q,i)=>{
+    if(ans[i]!==null && order[i][ans[i]].ok) return;
+    wrong++;
+    const d = document.createElement("div"); d.className="rev";
+    const t = document.createElement("div"); t.className="q"; t.textContent = `${i+1}. ${q.q}`; d.appendChild(t);
+    if(q.c){const p=document.createElement("pre");p.className="code";p.textContent=q.c;d.appendChild(p);}
+    const you = document.createElement("div"); you.className="a no";
+    you.innerHTML = "Sizning javobingiz: <b></b>";
+    you.querySelector("b").textContent = ans[i]===null ? "javob berilmagan" : order[i][ans[i]].t;
+    const right = document.createElement("div"); right.className="a yes";
+    right.innerHTML = "Toʻgʻri javob: <b></b>";
+    right.querySelector("b").textContent = q.o[0];
+    const ex = document.createElement("div"); ex.className="a ex"; ex.textContent = "Izoh: "+q.e;
+    d.append(you,right,ex); rev.appendChild(d);
+  });
+  $("reviewCard").style.display = wrong ? "block" : "none";
+  show("result");
+}
+$("retryBtn").addEventListener("click", ()=>{ show("start"); });
+
+/* --- sertifikat --- */
+const MONTHS = ["yanvar","fevral","mart","aprel","may","iyun","iyul","avgust","sentabr","oktabr","noyabr","dekabr"];
+let certId = "";
+async function drawCert(name, correct, pct){
+  try{ await Promise.all([
+    document.fonts.load('700 100px "Playfair Display"'),
+    document.fonts.load('italic 700 100px "Playfair Display"'),
+    document.fonts.load('600 30px Inter')
+  ]);}catch(e){}
+  const c = $("certCanvas"), x = c.getContext("2d"), W = c.width, H = c.height;
+  const serif = '"Playfair Display", Georgia, serif', sans = 'Inter, Arial, sans-serif';
+  const now = new Date();
+  const dateStr = `${now.getDate()}-${MONTHS[now.getMonth()]}, ${now.getFullYear()}`;
+  certId = "PY-" + now.getFullYear() + String(now.getMonth()+1).padStart(2,"0") + String(now.getDate()).padStart(2,"0")
+    + "-" + Math.random().toString(36).slice(2,7).toUpperCase();
+  const grade = pct>=90 ? "Aʼlo" : pct>=80 ? "Juda yaxshi" : "Yaxshi";
+
+  // fon
+  let g = x.createLinearGradient(0,0,W,H);
+  g.addColorStop(0,"#10265c"); g.addColorStop(1,"#071230");
+  x.fillStyle = g; x.fillRect(0,0,W,H);
+
+  // oltin ramkalar
+  const gold = x.createLinearGradient(0,0,W,0);
+  gold.addColorStop(0,"#b8901f"); gold.addColorStop(.5,"#f1d77a"); gold.addColorStop(1,"#b8901f");
+  x.strokeStyle = gold; x.lineWidth = 10; x.strokeRect(44,44,W-88,H-88);
+  x.lineWidth = 2; x.strokeRect(72,72,W-144,H-144);
+
+  // burchak bezaklari
+  const corner = (cx,cy)=>{
+    x.save(); x.translate(cx,cy); x.rotate(Math.PI/4);
+    x.fillStyle = gold; x.fillRect(-14,-14,28,28);
+    x.fillStyle = "#0a1a3f"; x.fillRect(-7,-7,14,14);
+    x.restore();
+  };
+  corner(72,72);corner(W-72,72);corner(72,H-72);corner(W-72,H-72);
+
+  x.textAlign = "center"; x.textBaseline = "alphabetic";
+
+  x.fillStyle = "#f1d77a"; x.font = `600 30px ${sans}`;
+  x.fillText("PYTHON BILIM SINOVI", W/2, 190);
+
+  x.fillStyle = gold; x.font = `700 140px ${serif}`;
+  x.fillText("SERTIFIKAT", W/2, 335);
+
+  // ajratgich
+  x.strokeStyle = gold; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(W/2-300,375); x.lineTo(W/2-20,375); x.moveTo(W/2+20,375); x.lineTo(W/2+300,375); x.stroke();
+  x.save(); x.translate(W/2,375); x.rotate(Math.PI/4); x.fillStyle=gold; x.fillRect(-8,-8,16,16); x.restore();
+
+  x.fillStyle = "#cfd8ef"; x.font = `400 34px ${sans}`;
+  x.fillText("Ushbu sertifikat egasi", W/2, 470);
+
+  // ism (sigʻishi uchun kichraytiriladi)
+  let fs = 120;
+  x.font = `italic 700 ${fs}px ${serif}`;
+  while(x.measureText(name).width > W-420 && fs > 40){ fs -= 4; x.font = `italic 700 ${fs}px ${serif}`; }
+  x.fillStyle = "#ffffff"; x.fillText(name, W/2, 610);
+  const nw = Math.min(x.measureText(name).width + 120, W-300);
+  x.strokeStyle = gold; x.lineWidth = 3;
+  x.beginPath(); x.moveTo(W/2-nw/2,645); x.lineTo(W/2+nw/2,645); x.stroke();
+
+  x.fillStyle = "#cfd8ef"; x.font = `400 36px ${sans}`;
+  x.fillText("Python dasturlash asoslari boʻyicha 50 savollik bilim sinovini", W/2, 730);
+  x.fillText("muvaffaqiyatli topshirgani uchun taqdim etiladi.", W/2, 782);
+
+  x.fillStyle = "#f1d77a"; x.font = `700 46px ${sans}`;
+  x.fillText(`Natija: ${correct} / 50  (${pct}%)  ·  ${grade}`, W/2, 875);
+
+  // muhr
+  const sx = W/2, sy = 1010, r = 96;
+  const sg = x.createRadialGradient(sx-30,sy-30,10,sx,sy,r);
+  sg.addColorStop(0,"#fff0b0"); sg.addColorStop(.6,"#d4af37"); sg.addColorStop(1,"#8f6b10");
+  x.beginPath(); x.arc(sx,sy,r,0,Math.PI*2); x.fillStyle = sg; x.fill();
+  x.lineWidth = 4; x.strokeStyle = "#0a1a3f"; x.beginPath(); x.arc(sx,sy,r-14,0,Math.PI*2); x.stroke();
+  x.fillStyle = "#0a1a3f"; x.font = `700 66px ${serif}`; x.textBaseline = "middle";
+  x.fillText("Py", sx, sy+2); x.textBaseline = "alphabetic";
+
+  // sana va raqam
+  x.textAlign = "center";
+  x.fillStyle = "#a9b6d6"; x.font = `400 26px ${sans}`;
+  x.fillText("Sana", 360, 985);
+  x.fillText("Sertifikat raqami", W-360, 985);
+  x.fillStyle = "#ffffff"; x.font = `600 34px ${sans}`;
+  x.fillText(dateStr, 360, 1035);
+  x.fillText(certId, W-360, 1035);
+  x.strokeStyle = gold; x.lineWidth = 2;
+  x.beginPath(); x.moveTo(190,950); x.lineTo(530,950); x.moveTo(W-530,950); x.lineTo(W-190,950); x.stroke();
+}
+$("dlBtn").addEventListener("click", ()=>{
+  $("certCanvas").toBlob(b=>{
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "Python-sertifikat-" + (certId||"cert") + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  },"image/png");
+});
+$("printBtn").addEventListener("click", ()=>{
+  const img = $("printImg");
+  img.onload = ()=>setTimeout(()=>window.print(),100);
+  img.src = $("certCanvas").toDataURL("image/png");
+});
+</script>
+</body>
+</html>
